@@ -33,7 +33,7 @@ Venues get a lot of enquiries on WhatsApp, and most of them come in the evening 
 On the other side, the sales manager wastes time on people who are "just checking prices" and sometimes misses the ones who were ready to book.
 
 So I wanted an agent that:
-- replies straight away, in the language the guest uses (English, Hindi or Hinglish)
+- replies straight away, in the guest's preferred language (English, Hindi, Hinglish or another Indian language)
 - collects the important details without a long form
 - saves those details in Kipps Contacts so nothing gets lost
 - decides how serious the guest is
@@ -44,6 +44,7 @@ So I wanted an agent that:
 **1. The chat (Kipps WhatsApp Agent)**
 
 The agent is called Meera, the front desk person for a demo resort, "Sunheri Bagh Resort" in Udaipur. Her instructions are in [`docs/agent-instructions.md`](docs/agent-instructions.md). She:
+- greets the guest in English and Hindi and asks which language they prefer, then stays in that language for the whole chat (Hinglish, Marathi, Tamil and other Indian languages work too)
 - asks one question at a time: name, type of event, date, number of guests, budget
 - answers only from the venue facts I gave her (room prices, lawn, banquet hall, visiting hours), so she doesn't invent offers
 - books a site visit and repeats the day and time back to the guest
@@ -73,7 +74,7 @@ How the scoring works:
 - **Both channels**: the WhatsApp Agent does the talking, and Kipps Contacts stores the guest's details, status and score.
 - **At least 3 automated steps**: save the details, score the guest, then either hand over or follow up. On top of that there's the in-chat follow-up and the site visit booking.
 - **Escalation / handover**: hot leads, complaints, discounts and big bookings go to a person, and the manager gets a WhatsApp alert.
-- **Indian languages**: the agent replies in Hindi or Hinglish if the guest writes that way, and saves their language on the contact.
+- **Indian languages**: the guest chooses English or Hindi at the start (or just writes in Hinglish, Marathi, Tamil, Bengali and so on), and Meera keeps that language for every message, including the follow-up. The workflow saves `preferred_language` on the contact so the manager knows which language to use when they take over.
 
 ## How to set it up yourself
 
@@ -84,6 +85,10 @@ How the scoring works:
 5. Go to **Campaign → Add Campaign → Workflow Setup** and rebuild the flow from the table above, or follow [`docs/workflow.md`](docs/workflow.md).
 6. In the **WhatsApp Notification** node, put the manager's number (with country code) in "Notify these WhatsApp numbers".
 7. Message your WhatsApp number from another phone and chat like a guest.
+
+## Known issue on demo day
+
+I connected a brand new WhatsApp Business number on 23 December. Incoming messages reach Kipps and Meera writes her replies (you can see them in the Kipps Inbox in my video), but Meta blocked outgoing delivery from the new account with error **131031 (Business account locked)**. The manager alert is sent from the Kipps number instead of mine.
 
 ## Folder layout
 
