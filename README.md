@@ -1,0 +1,93 @@
+# Venue Sales Concierge on WhatsApp
+
+My project for the **Kipps.AI Agentic AI Hackathon, Season 2** (Sales track).
+
+It's a WhatsApp agent for hotels, resorts and wedding venues in India. A guest sends a message like "Hi, do you do weddings in February?", and the agent handles the rest: it chats with them, notes their details, books a site visit, follows up if they go quiet, and calls in the human manager when the lead is serious or the request is too tricky for a bot.
+
+I built everything on Kipps.AI: the WhatsApp Agent, a campaign workflow and Kipps Contacts. There is no separate server.
+
+![Architecture](docs/architecture.png)
+
+## The problem
+
+Venues get a lot of enquiries on WhatsApp, and most of them come in the evening or on weekends when nobody is at the desk. The same questions come up every time: what's the price, is this date free, how many people fit. By the time someone replies the next morning, the family has often already booked somewhere else.
+
+On the other side, the sales manager wastes time on people who are "just checking prices" and sometimes misses the ones who were ready to book.
+
+So I wanted an agent that:
+- replies straight away, in the language the guest uses (English, Hindi or Hinglish)
+- collects the important details without a long form
+- saves those details in Kipps Contacts so nothing gets lost
+- decides how serious the guest is
+- gets the manager involved only when it matters
+
+## How it works
+
+**1. The chat (Kipps WhatsApp Agent)**
+
+The agent is called Meera, the front desk person for a demo resort, "Sunheri Bagh Resort" in Udaipur. Her instructions are in [`docs/agent-instructions.md`](docs/agent-instructions.md). She:
+- asks one question at a time: name, type of event, date, number of guests, budget
+- answers only from the venue facts I gave her (room prices, lawn, banquet hall, visiting hours), so she doesn't invent offers
+- books a site visit and repeats the day and time back to the guest
+- hands over to the manager for discounts, complaints, custom packages, big bookings, or when the guest asks for a person
+- sends one gentle follow-up if the guest stops replying (the built-in "AI Follow-up When Customer Goes Quiet" setting, set to 3 minutes for the demo)
+
+**2. The workflow (Kipps Campaign: `Venue-Sales-Concierge`)**
+
+When the WhatsApp conversation ends, the campaign starts:
+
+| Step | Kipps node | What it does |
+|---|---|---|
+| Trigger | WhatsApp Conversation End | Starts only if the chat was about a booking or an event |
+| SAVE | Create / Update Variable (scope: Contact) | Pulls `event_type`, `event_date`, `guest_count`, `budget`, `site_visit_time` and `preferred_language` out of the chat and saves them on the contact in Kipps Contacts |
+| DECIDE | Lead Qualification | Scores the guest HOT, WARM, COLD or UNKNOWN and saves `lead_status` and `lead_score` on the lead |
+| ACTION (handover) | WhatsApp Notification | HOT and UNKNOWN guests: sends a WhatsApp alert to the manager with the guest's name and number, so they can take over the chat in the Kipps Inbox |
+| FOLLOW-UP | WhatsApp Template | WARM and COLD guests: sends a follow-up message offering a site visit |
+
+How the scoring works:
+- **HOT**: they gave a date and guest count and booked a visit or asked for the manager, or they need something only a human can handle
+- **WARM**: they're interested and shared some details, but didn't book a visit yet
+- **COLD**: they only asked about prices, with no date
+- **UNKNOWN**: the chat was too short or not about a booking, so a human checks it
+
+## Where each hackathon rule is covered
+
+- **Both channels**: the WhatsApp Agent does the talking, and Kipps Contacts stores the guest's details, status and score.
+- **At least 3 automated steps**: save the details, score the guest, then either hand over or follow up. On top of that there's the in-chat follow-up and the site visit booking.
+- **Escalation / handover**: hot leads, complaints, discounts and big bookings go to a person, and the manager gets a WhatsApp alert.
+- **Indian languages**: the agent replies in Hindi or Hinglish if the guest writes that way, and saves their language on the contact.
+
+## How to set it up yourself
+
+1. Create a free account on [Kipps.AI](https://app.kipps.ai).
+2. Go to **Agent → Create WhatsApp Agent**, then paste the text from `docs/agent-instructions.md` into **Default Instructions**.
+3. In the same agent, turn on **AI Follow-up When Customer Goes Quiet** and paste the follow-up text from the same file.
+4. Under **WhatsApp Settings**, connect a WhatsApp Business number. Use a number that isn't on the normal WhatsApp app, and remember only your first number is free.
+5. Go to **Campaign → Add Campaign → Workflow Setup** and rebuild the flow from the table above, or follow [`docs/workflow.md`](docs/workflow.md).
+6. In the **WhatsApp Notification** node, put the manager's number (with country code) in "Notify these WhatsApp numbers".
+7. Message your WhatsApp number from another phone and chat like a guest.
+
+## Folder layout
+
+```
+README.md                  this file
+docs/architecture.png      diagram of the whole flow
+docs/architecture.mmd      the same diagram as Mermaid text
+docs/agent-instructions.md the agent's prompt and follow-up text
+docs/workflow.md           every node in the campaign and its settings
+docs/screenshots/          screenshots from the Kipps dashboard
+```
+
+## What I'd add next
+
+- A real availability calendar, so the agent can check if a date is free before offering it
+- A voice call for HOT leads who don't answer the manager within an hour
+- A daily summary on WhatsApp for the manager: new leads, visits booked, who needs a call
+
+## About me
+
+I'm Ishimwe Lina Assoumani, a student at Rwanda Coding Academy in Kigali (Software Programming and Embedded Development). This was my first time building an AI agent workflow on a no-code platform. I learned a lot about designing the conversation first and the automation second.
+
+- GitHub: [Linaa0](https://github.com/Linaa0)
+- LinkedIn: [ishimwe-l](https://linkedin.com/in/ishimwe-l-9593bb414)
+- Email: linaaishimwe777@gmail.com
