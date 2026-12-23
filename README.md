@@ -21,8 +21,8 @@ flowchart LR
     S --> Q{"DECIDE<br/>Lead Qualification<br/>HOT / WARM / COLD / UNKNOWN"}
     Q -->|HOT or UNKNOWN| N["ACTION: handover<br/>WhatsApp alert to manager"]
     N --> M["Events manager<br/>takes over in Kipps Inbox"]
-    Q -->|WARM or COLD| W["FOLLOW-UP<br/>WhatsApp template:<br/>offer site visit"]
-    W --> G
+    Q -->|WARM or COLD| W["FOLLOW-UP<br/>reminder to manager:<br/>follow up with this guest"]
+    W --> M
     Q -->|lead_status + lead_score| C
 ```
 
@@ -61,7 +61,7 @@ When the WhatsApp conversation ends, the campaign starts:
 | SAVE | Create / Update Variable (scope: Contact) | Pulls `event_type`, `event_date`, `guest_count`, `budget`, `site_visit_time` and `preferred_language` out of the chat and saves them on the contact in Kipps Contacts |
 | DECIDE | Lead Qualification | Scores the guest HOT, WARM, COLD or UNKNOWN and saves `lead_status` and `lead_score` on the lead |
 | ACTION (handover) | WhatsApp Notification | HOT and UNKNOWN guests: sends a WhatsApp alert to the manager with the guest's name and number, so they can take over the chat in the Kipps Inbox |
-| FOLLOW-UP | WhatsApp Template | WARM and COLD guests: sends a follow-up message offering a site visit |
+| FOLLOW-UP | WhatsApp Notification | WARM and COLD guests: sends the manager a reminder to follow up with this guest and offer a free site visit (Meera also sends her own follow-up in the chat if the guest goes quiet) |
 
 How the scoring works:
 - **HOT**: they gave a date and guest count and booked a visit or asked for the manager, or they need something only a human can handle
@@ -83,12 +83,13 @@ How the scoring works:
 3. In the same agent, turn on **AI Follow-up When Customer Goes Quiet** and paste the follow-up text from the same file.
 4. Under **WhatsApp Settings**, connect a WhatsApp Business number. Use a number that isn't on the normal WhatsApp app, and remember only your first number is free.
 5. Go to **Campaign → Add Campaign → Workflow Setup** and rebuild the flow from the table above, or follow [`docs/workflow.md`](docs/workflow.md).
-6. In the **WhatsApp Notification** node, put the manager's number (with country code) in "Notify these WhatsApp numbers".
-7. Message your WhatsApp number from another phone and chat like a guest.
+6. In the **WhatsApp Notification** nodes, put the manager's number (with country code) in "Notify these WhatsApp numbers".
+7. Click **Start/Schedule → Start Immediately** so the campaign is active.
+8. Message your WhatsApp number from another phone and chat like a guest.
 
 ## Known issue on demo day
 
-I connected a brand new WhatsApp Business number on 23 December. Incoming messages reach Kipps and Meera writes her replies (you can see them in the Kipps Inbox in my video), but Meta blocked outgoing delivery from the new account with error **131031 (Business account locked)**. The manager alert is sent from the Kipps number instead of mine.
+I connected a brand new WhatsApp Business number on 23 December. Incoming messages reach Kipps and Meera writes her replies (you can see them in the Kipps Inbox in my video), but Meta restricted the new account until the business is verified, so outgoing delivery fails with error **131031 (Business account locked)**. The manager alerts are sent from the Kipps number instead of mine. Because of the same restriction, my guest follow-up template wasn't approved in time, so the workflow sends the manager a follow-up reminder instead. Kipps also only sends workflow WhatsApp messages between 9 AM and 8 PM India time.
 
 ## Folder layout
 
