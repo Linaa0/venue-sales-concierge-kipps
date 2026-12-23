@@ -6,8 +6,8 @@ Built in **Kipps → Campaign → Workflow Setup**.
 [Guest chat ends] → [Save booking details] → [How serious is this guest?]
                                                  ├─ HOT ──────► [Hand over to the manager]
                                                  ├─ UNKNOWN ──► [Hand over to the manager]
-                                                 ├─ WARM ─────► [Follow-up: offer site visit]
-                                                 └─ COLD ─────► [Follow-up: offer site visit]
+                                                 ├─ WARM ─────► [Follow-up reminder for manager]
+                                                 └─ COLD ─────► [Follow-up reminder for manager]
 ```
 
 ## 1. Guest chat ends (Trigger: WhatsApp Conversation End)
@@ -45,6 +45,14 @@ Prompt:
 - Details: `{{full_name}} ({{phone_number}}) is a hot venue lead and needs a human now. Open the Kipps Inbox and take over the chat.`
 - Notify: the manager's WhatsApp number
 
-## 5. Follow-up: offer site visit (WhatsApp Template)
+## 5. Follow-up reminder for manager (WhatsApp Notification)
 
-Sent from the venue's connected WhatsApp number to WARM and COLD guests, offering a free site visit or video call.
+- Sent from: the Kipps.AI number
+- Template: `account_event_alert_v1`
+- Alert: `Warm venue lead to follow up`
+- Details: `{{full_name}} ({{phone_number}}) is interested but has not booked a site visit yet. Send them a friendly follow-up from the Kipps Inbox and offer a free visit or video call.`
+- Notify: the manager's WhatsApp number
+
+I first planned a WhatsApp Template (`site_visit_followup`) sent straight to the guest, but my new WhatsApp Business account is restricted by Meta, so the template wasn't approved in time. The in-chat follow-up from Meera (after 3 minutes of silence) still reaches out to the guest directly.
+
+The campaign is set to Start Immediately. Kipps sends workflow WhatsApp messages only between 9 AM and 8 PM in the campaign time zone (Asia/Kolkata).
