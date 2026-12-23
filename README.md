@@ -6,7 +6,25 @@ It's a WhatsApp agent for hotels, resorts and wedding venues in India. A guest s
 
 I built everything on Kipps.AI: the WhatsApp Agent, a campaign workflow and Kipps Contacts. There is no separate server.
 
-![Architecture](docs/architecture.png)
+## How it fits together
+
+```mermaid
+flowchart LR
+    G["Guest on WhatsApp<br/>(English / Hindi / Hinglish)"] -->|messages| A["Kipps WhatsApp Agent<br/>'Meera'"]
+    A -->|asks name, event, date,<br/>guests, budget| G
+    A -->|books site visit or<br/>hands over| G
+    A -. "goes quiet 3 min" .-> F1["AI follow-up<br/>(1 nudge)"]
+    F1 -.-> G
+    A -->|chat ends| T["Campaign trigger:<br/>WhatsApp conversation end"]
+    T --> S["SAVE<br/>Create / Update Variable<br/>event_type, event_date, guest_count,<br/>budget, site_visit_time, language"]
+    S -->|saved on contact| C[("Kipps Contacts (CMS)")]
+    S --> Q{"DECIDE<br/>Lead Qualification<br/>HOT / WARM / COLD / UNKNOWN"}
+    Q -->|HOT or UNKNOWN| N["ACTION: handover<br/>WhatsApp alert to manager"]
+    N --> M["Events manager<br/>takes over in Kipps Inbox"]
+    Q -->|WARM or COLD| W["FOLLOW-UP<br/>WhatsApp template:<br/>offer site visit"]
+    W --> G
+    Q -->|lead_status + lead_score| C
+```
 
 ## The problem
 
@@ -71,11 +89,8 @@ How the scoring works:
 
 ```
 README.md                  this file
-docs/architecture.png      diagram of the whole flow
-docs/architecture.mmd      the same diagram as Mermaid text
 docs/agent-instructions.md the agent's prompt and follow-up text
 docs/workflow.md           every node in the campaign and its settings
-docs/screenshots/          screenshots from the Kipps dashboard
 ```
 
 ## What I'd add next
